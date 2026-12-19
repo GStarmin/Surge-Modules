@@ -1,5 +1,5 @@
 #!name=美团外卖去开屏广告
-#!desc=基于奶思的美团和美团外卖模块，仅将原品牌图的透明占位返回改为 404。测试时单独启用，无效就切回原模块。
+#!desc=基于奶思的「美团 & 美团外卖」模块，对匹配的开屏品牌广告图片请求返回 HTTP 404。
 #!category=本地测试
 #!homepage=https://github.com/fmz200/wool_scripts
 # Source https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partM/Meituan-MeituanWaimai.sgmodule
