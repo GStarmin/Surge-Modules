@@ -1,0 +1,14 @@
+#!name=京东比价（图文详情）
+#!desc=在京东商品的「详情」内异步显示历史价。需先按仓库说明完成 linnux 原版的慢慢买初始化，并停用原版。本模块仅解密京东详情域名。
+#!category=APP Tools
+#!system=ios
+#!version=1.0.0
+
+# 查价使用 linnux-x/surge 的固定版本。展示脚本不读取慢慢买登录数据。
+# 两条规则互斥，第二次请求仅携带公开商品编号与固定标记。
+[Script]
+京东历史价查询 = type=http-response, pattern=^https://in\.m\.jd\.com/product/graphext/[0-9]+\.html\?gs_history=1$, script-path=https://raw.githubusercontent.com/linnux-x/surge/490f2b22b47ebb2a4864727bcafa7fab0acba999/Module/jd_price.js, requires-body=true, max-size=5242880, timeout=50
+京东历史价展示 = type=http-response, pattern=^https://in\.m\.jd\.com/product/graphext/[0-9]+\.html(?:\?(?!gs_history=1$).*)?$, script-path=https://raw.githubusercontent.com/GStarmin/Surge-Modules/main/scripts/JD-Price.js, requires-body=true, max-size=5242880, timeout=5
+
+[MITM]
+hostname = %APPEND% in.m.jd.com
