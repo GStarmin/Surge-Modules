@@ -80,9 +80,10 @@
 
     function reason(text) {
       const error = text.match(/<body\b[^>]*>\s*<div[^>]*>京东比价：([^<]{1,200})<\/div>/i);
-      if (!error) return '未收到比价结果，请检查查询脚本是否已加载，以及原版是否已停用。';
+      if (!error) return '未收到比价结果，请检查查询脚本是否已加载，并停用其他京东比价模块。';
       const info = error[1];
-      if (/请先打开|登录状态|ck/i.test(info)) return '请先用 linnux 原版初始化慢慢买，完成后停用原版再试。若已初始化，也可能是接口暂时不可用。';
+      if (/请先打开|\bck\b/i.test(info)) return '请在本模块参数中临时设置 MMB_SETUP 为 1，打开慢慢买「我的」完成初始化，成功后改回 0。';
+      if (/登录状态/.test(info)) return '请确认慢慢买仍已登录。若稍后仍无法查询，请在本模块重新初始化。';
       if (/超时|网络|HTTP/.test(info)) return '慢慢买暂时连接失败，请稍后重试。';
       if (/暂无历史价格/.test(info)) return '这件商品暂无历史价。';
       return '慢慢买未返回可用的历史价。';

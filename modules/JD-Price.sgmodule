@@ -1,14 +1,18 @@
 #!name=京东比价（图文详情）
-#!desc=在京东商品的「详情」内异步显示历史价。需先按仓库说明完成 linnux 原版的慢慢买初始化，并停用原版。本模块仅解密京东详情域名。
+#!desc=京东商品「详情」显示历史价。初次使用可临时开启 MMB_SETUP，在慢慢买「我的」完成本机初始化。
 #!category=APP Tools
 #!system=ios
-#!version=1.0.0
+#!version=1.1.0
+#!arguments=MMB_SETUP:0
+#!arguments-desc=0 为日常使用。仅在自己的设备上临时填 1 并保存，允许上游脚本解密慢慢买指定域名并在本机保存含登录信息的请求正文。打开慢慢买「我的」，提示成功后改回 0。请勿在此填写账号或密码。
 
-# 查价使用 linnux-x/surge 的固定版本。展示脚本不读取慢慢买登录数据。
-# 两条规则互斥，第二次请求仅携带公开商品编号与固定标记。
+# 初始化与查价使用 linnux-x/surge 的固定版本。展示脚本不读取慢慢买登录数据。
+# 两条京东响应规则互斥。初始化默认关闭，仅在明确选择 1 时启用。
 [Script]
 京东历史价查询 = type=http-response, pattern=^https://in\.m\.jd\.com/product/graphext/[0-9]+\.html\?gs_history=1$, script-path=https://raw.githubusercontent.com/linnux-x/surge/490f2b22b47ebb2a4864727bcafa7fab0acba999/Module/jd_price.js, requires-body=true, max-size=5242880, timeout=50
 京东历史价展示 = type=http-response, pattern=^https://in\.m\.jd\.com/product/graphext/[0-9]+\.html(?:\?(?!gs_history=1$).*)?$, script-path=https://raw.githubusercontent.com/GStarmin/Surge-Modules/main/scripts/JD-Price.js, requires-body=true, max-size=5242880, timeout=5
+#!REQUIREMENT {{{MMB_SETUP}}}==1 慢慢买本机初始化 = type=http-request, pattern=^https:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu(?:\?|$), script-path=https://raw.githubusercontent.com/linnux-x/surge/490f2b22b47ebb2a4864727bcafa7fab0acba999/Module/jd_price.js, requires-body=true, max-size=1048576, timeout=10
 
 [MITM]
-hostname = %APPEND% in.m.jd.com
+#!REQUIREMENT {{{MMB_SETUP}}}!=1 hostname = %APPEND% in.m.jd.com
+#!REQUIREMENT {{{MMB_SETUP}}}==1 hostname = %APPEND% in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com
