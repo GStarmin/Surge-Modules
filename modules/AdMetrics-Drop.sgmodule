@@ -1,0 +1,9 @@
+#!name=高频广告统计请求静默拦截
+#!desc=对友盟、秒针和广点通的四个指定域名提前静默丢弃请求，减少快速重试。所有 App 生效。如遇等待超时可停用。
+#!category=广告拦截
+
+[Rule]
+DOMAIN,resolve.umeng.com,REJECT-DROP,pre-matching
+DOMAIN,oslogs.umeng.com,REJECT-DROP,pre-matching
+DOMAIN,g.cn.miaozhen.com,REJECT-DROP,pre-matching
+DOMAIN,v2mi.gdt.qq.com,REJECT-DROP,pre-matching

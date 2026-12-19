@@ -1,0 +1,23 @@
+#!name=美团外卖去开屏广告
+#!desc=基于奶思的美团和美团外卖模块，仅将原品牌图的透明占位返回改为 404。测试时单独启用，无效就切回原模块。
+#!category=本地测试
+#!homepage=https://github.com/fmz200/wool_scripts
+# Source https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partM/Meituan-MeituanWaimai.sgmodule
+
+[Map Local]
+^https?:\/\/wmapi\.meituan\.com\/api\/v7\/(loadInfo|openscreen|startpicture)\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+^https?:\/\/(s3plus|flowplus)\.meituan\.net\/v\d\/\w+\/linglong\/\w+\.(gif|jpg|mp4) data-type=tiny-gif status-code=200
+
+^https?:\/\/img\.meituan\.net\/bizad\/bizad_brandCpt_\d+\.jpg data-type=text data="" status-code=404 header="Cache-Control:no-store"
+
+^https?:\/\/img\.meituan\.net\/goodsawardpic\/[a-f0-9]+\.png\.webp data-type=tiny-gif status-code=200
+
+^https?:\/\/s3plus\.meituan\.net\/ocean-blk-index\/index\/blk_conf_73\.json data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+^https?:\/\/s3plus\.meituan\.net\/v1\/mss_\w+\/(brandcpt-vedio|waimai-alita)\/\w+\.zip$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+^http:\/\/59\.82\.113\.10\/amdc\/mobileDispatch\?appkey=213807& data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% img.meituan.net, s3plus.meituan.net, flowplus.meituan.net

@@ -1,0 +1,96 @@
+#!name=知乎去广告（内置重写）
+#!desc=使用 Surge 内置 JSON 重写。无需下载外部脚本。请停用旧版知乎去广告，保留 MITM 与 HTTP 重写。
+#!category=广告拦截
+# 基于手机原模块 https://son.zhiaon.top/m/module-9.sgmodule 的静态规则
+# 接口字段参考 https://github.com/fmz200/wool_scripts/blob/main/Scripts/zhihu/zhihu.js
+# 本地版本，独立维护。
+
+[Rule]
+DOMAIN,appcloud.zhihu.com,REJECT
+DOMAIN,appcloud2.in.zhihu.com,REJECT
+DOMAIN,crash2.zhihu.com,REJECT
+DOMAIN,mqtt.zhihu.com,REJECT
+DOMAIN,sugar.zhihu.com,REJECT
+DOMAIN,zxid-m.mobileservice.cn,REJECT
+IP-CIDR,103.41.167.237/32,REJECT,no-resolve
+IP-CIDR,118.89.204.198/32,REJECT,no-resolve
+IP-CIDR6,2402:4e00:1200:ed00:0:9089:6dac:96b6/128,REJECT,no-resolve
+
+[URL Rewrite]
+^https:\/\/api\.zhihu\.com\/unlimited\/go\/my_card - reject
+^https:\/\/www\.zhihu\.com\/appview\/v3\/zhmore - reject
+^https:\/\/link\.zhihu\.com\/\?target=(?:https?)?(?:%3A|:)?(?:\/\/|%2F%2F)?(.*) http://$1 302
+
+[Map Local]
+^https:\/\/api\.zhihu\.com\/commercial_api\/ data-type=text data="{}" status-code=200
+
+^https:\/\/api\.zhihu\.com\/content-distribution-core\/bubble\/common\/settings data-type=text data="{}" status-code=200
+
+^https:\/\/api\.zhihu\.com\/(?:moments\/lastread|drama\/hot-drama-list) data-type=text data="{}" status-code=200
+
+^https:\/\/api\.zhihu\.com\/root\/window data-type=text data="{}" status-code=200
+
+^https:\/\/api\.zhihu\.com\/(?:bazaar\/float_window|market\/popovers_v2) data-type=text data="{}" status-code=200
+
+^https:\/\/api\.zhihu\.com\/me\/guides data-type=text data="{}" status-code=200
+
+^https:\/\/api\.zhihu\.com\/people\/homepage_entry_v2 data-type=text data="{}" status-code=200
+
+^https:\/\/api\.zhihu\.com\/search\/(hot_search|preset_words) data-type=text data="{}" status-code=200
+
+^https:\/\/www\.zhihu\.com\/api\/v4\/search\/related_queries\/(?:article|answer)\/\d+ data-type=text data="{}" status-code=200
+
+^https:\/\/api\.zhihu\.com\/comment_v5\/(?:articles|answers)\/\d+\/list-headers data-type=text data="{}" status-code=200
+
+^https:\/\/api\.zhihu\.com\/prague\/related_suggestion_native\/feed\? data-type=text data="{}" status-code=200
+
+^https:\/\/api\.zhihu\.com\/v5\.1\/topics\/answer\/\d+\/relation data-type=text data="{}" status-code=200
+
+^https:\/\/api\.zhihu\.com\/ab\/api\/v1\/products\/zhihu\/platforms\/ios\/config data-type=text data="{}" status-code=200
+
+^https:\/\/api\.zhihu\.com\/ad-style-service\/request data-type=text data="{}" status-code=200
+
+^https:\/\/appcloud2\.zhihu\.com\/v3\/resource\?group_name=mp data-type=text data="{}" status-code=200
+
+^https:\/\/api\.zhihu\.com\/distribute\/rhea\/qa_ad_card\/h5\/recommendation\? data-type=text data="{}" status-code=200
+
+^https:\/\/www\.zhihu\.com\/api\/v4\/hot_recommendation data-type=text data="{}" status-code=200
+
+^https:\/\/www\.zhihu\.com\/api\/v4\/mcn\/v2\/linkcards\? data-type=text data="{}" status-code=200
+
+^https:\/\/www\.zhihu\.com\/api\/v4/(?:answers|questions)\/\d+/related-readings data-type=text data="{}" status-code=200
+
+^https:\/\/www\.zhihu\.com\/commercial_api\/banners_v3\/mobile_banner data-type=text data="{}" status-code=200
+
+^https:\/\/zhuanlan\.zhihu\.com\/api\/articles\/\d+\/recommendation data-type=text data="{}" status-code=200
+
+[Body Rewrite]
+# 回答与文章底部的推广关联词
+http-response-jq ^https:\/\/(?:api|page-info)\.zhihu\.com\/(?:answers|articles)\/v2\/\d+ 'try (if (.third_business.related_queries.queries | type) == "array" then .third_business.related_queries.queries = [] else . end) catch empty'
+# 推荐页二级标签
+http-response-jq ^https:\/\/api\.zhihu\.com\/feed\/render\/tab\/config\? 'try (if (.selected_sections | type) == "array" then .selected_sections |= map(select((.tab_type=="live" or .tab_type=="edu" or .tab_type=="ad") | not)) else . end) catch empty'
+# 关注信息流
+http-response-jq ^https://api\.zhihu\.com/moments_v3(?:[/?]|$) 'try (if (.data | type) == "array" then .data |= map(select((((.title // "") | tostring | contains("为您推荐")) or (.type == "ad" or .type == "feed_advert" or .type == "advertisement" or .type == "ad_card")) | not)) else . end) catch empty'
+# 热榜品牌推广
+http-response-jq ^https://api\.zhihu\.com/topstory/hot-lists/total(?:[/?]|$) 'try (if (.data | type) == "array" then .data |= map(select(((.ad != null and .ad != false)) | not)) else . end) catch empty'
+# 推荐流广告卡片，保留普通回答与视频
+http-response-jq ^https://api\.zhihu\.com/topstory/recommend(?:[/?_]|$) 'try (if (.data | type) == "array" then .data |= map(select(((.type == "ad" or .type == "feed_advert" or .type == "advertisement" or .type == "ad_card") or (.type=="common_card" and ((.promotion_extra != null and .promotion_extra != false) or ((.common_card.footline.elements[0].text.panel_text // "") | tostring | contains("广告"))))) | not)) else . end) catch empty'
+# 顶部标签去除活动入口
+http-response-jq ^https:\/\/api\.zhihu\.com\/root\/tab 'try (if (.tab_list | type) == "array" then .tab_list |= map(select((.tab_type=="activity_tab" or .tab_type=="ad" or .tab_type=="promotion") | not)) else . end) catch empty'
+# 热榜合作推广
+http-response-jq ^https:\/\/api\.zhihu\.com\/v2\/topstory\/hot-lists\/everyone-seeing\? 'try (if (.data.data | type) == "array" then .data.data |= map(select((((.target.metrics_area.text // "") | tostring | contains("合作推广"))) | not)) else . end) catch empty'
+# 下一条回答的推广条目
+http-response-jq ^https://api\.zhihu\.com/next-bff 'try (if (.data | type) == "array" then .data |= map(select(((.origin_data.type == "ad" or .origin_data.type == "feed_advert" or .origin_data.type == "advertisement" or .origin_data.type == "ad_card") or (.origin_data.resource_type == "ad" or .origin_data.resource_type == "feed_advert" or .origin_data.resource_type == "advertisement" or .origin_data.resource_type == "ad_card")) | not)) else . end) catch empty'
+# 下一条回答的数据
+http-response-jq ^https://api\.zhihu\.com/next-data 'try (if (.data.data | type) == "array" then .data.data |= map(select(((.type == "ad" or .type == "feed_advert" or .type == "advertisement" or .type == "ad_card")) | not)) else . end) catch empty'
+# 下一条回答的广告卡片
+http-response-jq ^https://api\.zhihu\.com/next-render 'try (if (.data | type) == "array" then .data |= map(select(((.type == "ad" or .type == "feed_advert" or .type == "advertisement" or .type == "ad_card") or (.adjson != null and .adjson != false)) | not)) else . end) catch empty'
+# 回答和文章详情推荐
+http-response-jq ^https:\/\/www\.zhihu\.com\/api\/v4\/(?:articles|answers)\/\d+\/recommendations?\? 'try (if type=="object" then del(.ad_info, .recommend_info) | if (.data | type) == "array" then .data |= map(select(((.type == "ad" or .type == "feed_advert" or .type == "advertisement" or .type == "ad_card")) | not)) else . end else . end) catch empty'
+# 首页活动标签配置
+http-response-jq ^https:\/\/appcloud2\.zhihu\.com\/v3\/config 'try (if (.config.homepage_feed_tab.tab_infos | type) == "array" then .config.homepage_feed_tab.tab_infos |= map(select((.tab_type=="activity_tab") | not)) else . end) catch empty'
+# 首页顶部运营背景
+http-response-jq ^https:\/\/m-cloud\.zhihu\.com\/api\/cloud\/zhihu\/config\/all\? 'try (if (.data.configs | type) == "array" then .data.configs |= map(select((.configKey=="feed_top_res") | not)) else . end) catch empty'
+
+[MITM]
+hostname = %APPEND% *.zhihu.com
