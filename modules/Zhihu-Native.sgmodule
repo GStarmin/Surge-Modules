@@ -1,6 +1,6 @@
 #!name=知乎去广告（内置重写）
 #!desc=使用 Surge 内置 JSON 重写。无需下载外部脚本。请停用旧版知乎去广告，保留 MITM 与 HTTP 重写。
-#!category=广告拦截
+#!category=APP Adblock
 # 基于手机原模块 https://son.zhiaon.top/m/module-9.sgmodule 的静态规则
 # 接口字段参考 https://github.com/fmz200/wool_scripts/blob/main/Scripts/zhihu/zhihu.js
 # 本地版本，独立维护。

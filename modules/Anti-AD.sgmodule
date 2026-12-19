@@ -1,5 +1,6 @@
 #!name=anti-AD 广告过滤
 #!desc=从 anti-ad.net 订阅官方域名集，每 24 小时检查更新。作用于全部 App，如遇误拦请暂时停用此模块。
+#!category=APP Adblock
 #!homepage=https://anti-ad.net/
 
 [Rule]
