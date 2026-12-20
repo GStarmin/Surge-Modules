@@ -9,7 +9,7 @@
 
 ^https?:\/\/(s3plus|flowplus)\.meituan\.net\/v\d\/\w+\/linglong\/\w+\.(gif|jpg|mp4) data-type=tiny-gif status-code=200
 
-^https?:\/\/img\.meituan\.net\/bizad\/bizad_brandCpt_\d+\.jpg data-type=text data="" status-code=404 header="Cache-Control:no-store"
+^https?:\/\/img\.meituan\.net\/bizad\/bizad_brandCpt_\d+\.(?:jpe?g|png|webp|avif) data-type=text data="" status-code=404 header="Cache-Control:no-store"
 
 ^https?:\/\/img\.meituan\.net\/goodsawardpic\/[a-f0-9]+\.png\.webp data-type=tiny-gif status-code=200
 
